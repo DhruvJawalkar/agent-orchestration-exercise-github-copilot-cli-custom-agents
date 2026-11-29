@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A quick view of project ownership, status, priority, and recent activity.">
+    <title>Project Pulse</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header class="page-header">
+      <div class="page-header__content">
+        <p class="eyebrow">Team overview</p>
+        <h1>Project Pulse</h1>
+        <p class="page-intro">See what the team is working on, who owns it, and what moved recently.</p>
+      </div>
+    </header>
+
+    <main class="dashboard">
+      <section class="project-section" aria-labelledby="projects-heading">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Current work</p>
+            <h2 id="projects-heading">Projects</h2>
+          </div>
+          <p id="project-count" class="project-count" aria-live="polite"></p>
+        </div>
+
+        <p id="project-loading" class="loading-message" role="status">Loading projects…</p>
+        <div id="project-error" class="error-message" role="alert" hidden></div>
+        <ul id="project-list" class="project-list" aria-label="Project list"></ul>
+      </section>
+    </main>
+
+    <script>
+      const projectList = document.querySelector("#project-list");
+      const projectError = document.querySelector("#project-error");
+      const projectLoading = document.querySelector("#project-loading");
+      const projectCount = document.querySelector("#project-count");
+      const requiredFields = ["name", "owner", "status", "recentActivity", "priority"];
+
+      function createDetail(label, value, className) {
+        const item = document.createElement("div");
+        item.className = "project-detail";
+
+        const term = document.createElement("dt");
+        term.textContent = label;
+        const description = document.createElement("dd");
+        description.textContent = value;
+        if (className) {
+          description.classList.add(className);
+        }
+
+        item.append(term, description);
+        return item;
+      }
+
+      function createProjectCard(project) {
+        const item = document.createElement("li");
+        item.className = "project-card";
+
+        const heading = document.createElement("h3");
+        heading.className = "project-card__name";
+        heading.textContent = project.name;
+
+        const details = document.createElement("dl");
+        details.className = "project-card__details";
+        details.append(
+          createDetail("Owner", project.owner, "project-owner"),
+          createDetail("Status", project.status, "status-badge"),
+          createDetail("Recent activity", project.recentActivity, "project-activity"),
+          createDetail("Priority", project.priority, "priority-badge")
+        );
+
+        item.append(heading, details);
+        return item;
+      }
+
+      async function loadProjects() {
+        try {
+          const response = await fetch("project-data.json");
+          if (!response.ok) {
+            throw new Error(`The project data request failed (${response.status}).`);
+          }
+
+          const data = await response.json();
+          if (!data || !Array.isArray(data.projects) || data.projects.length === 0) {
+            throw new Error("The project data must contain at least one project.");
+          }
+
+          const invalidProject = data.projects.find((project) =>
+            !project || requiredFields.some((field) =>
+              typeof project[field] !== "string" || project[field].trim() === ""
+            )
+          );
+          if (invalidProject) {
+            throw new Error("One or more projects are missing required information.");
+          }
+
+          const cards = data.projects.map(createProjectCard);
+          projectList.replaceChildren(...cards);
+          projectCount.textContent = `${cards.length} ${cards.length === 1 ? "project" : "projects"}`;
+        } catch (error) {
+          projectError.textContent = `Projects could not be loaded. ${error.message} Please check the project data and try again.`;
+          projectError.hidden = false;
+        } finally {
+          projectLoading.hidden = true;
+        }
+      }
+
+      loadProjects();
+    </script>
+  </body>
+</html>

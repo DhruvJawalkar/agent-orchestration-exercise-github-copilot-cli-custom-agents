@@ -1,0 +1,32 @@
+{
+  "projects": [
+    {
+      "name": "Customer Portal Refresh",
+      "owner": "Mona Patel",
+      "status": "In Progress",
+      "recentActivity": "Completed the account settings wireframes and shared them for review.",
+      "priority": "High"
+    },
+    {
+      "name": "Analytics Dashboard",
+      "owner": "Jordan Lee",
+      "status": "Open",
+      "recentActivity": "Defined the first set of adoption metrics with the data team.",
+      "priority": "Medium"
+    },
+    {
+      "name": "Mobile Onboarding",
+      "owner": "Avery Chen",
+      "status": "In Progress",
+      "recentActivity": "Finished accessibility checks for the sign-up flow.",
+      "priority": "High"
+    },
+    {
+      "name": "Help Center Migration",
+      "owner": "Sam Rivera",
+      "status": "Done",
+      "recentActivity": "Published the migrated articles and verified all key links.",
+      "priority": "Low"
+    }
+  ]
+}
